@@ -1,14 +1,22 @@
-from .preprocessor import TimeSeriesPreprocessor
-import pandas as pd
+import numpy as np
 from sklearn.ensemble import IsolationForest
+from sklearn.svm import OneClassSVM
 
 class AnomalyDetector:
-    def __init__(self):
-        self.preprocessor = TimeSeriesPreprocessor()
-        self.model = IsolationForest(contamination=0.01)
+    def __init__(self, method='isolation_forest', contamination=0.01):
+        self.method = method
+        self.contamination = contamination
+        self.model = None
 
-    def detect_anomalies(self, data: pd.DataFrame) -> pd.Series:
-        preprocessed_data = self.preprocessor.preprocess(data)
-        self.model.fit(preprocessed_data)
-        anomalies = self.model.predict(preprocessed_data)
-        return pd.Series(anomalies, index=data.index).map({1: False, -1: True})
+    def fit(self, X):
+        if self.method == 'isolation_forest':
+            self.model = IsolationForest(contamination=self.contamination, n_estimators=100, random_state=42)
+            self.model.fit(X)
+        elif self.method == 'one_class_svm':
+            self.model = OneClassSVM(kernel='rbf', gamma=0.1, nu=self.contamination)
+            self.model.fit(X)
+
+    def predict(self, X):
+        if self.model is None:
+            raise ValueError('Model not trained')
+        return self.model.predict(X)
