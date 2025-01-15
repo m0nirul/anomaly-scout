@@ -1,12 +1,13 @@
 import pandas as pd
-from sklearn.preprocessing import StandardScaler
+import numpy as np
 
-class TimeSeriesPreprocessor:
-    def __init__(self):
-        self.scaler = StandardScaler()
-
-    def preprocess(self, data: pd.DataFrame) -> pd.DataFrame:
-        if not isinstance(data, pd.DataFrame):
-            raise ValueError("Input data must be a Pandas DataFrame")
-        scaled_data = self.scaler.fit_transform(data)
-        return pd.DataFrame(scaled_data, index=data.index, columns=data.columns)
+def preprocess(data):
+    if isinstance(data, pd.DataFrame):
+        data = data.dropna()  # Drop rows with NaN values
+        return data.values
+    elif isinstance(data, np.ndarray):
+        if np.isnan(data).any():
+            raise ValueError("NaN values are not allowed in NumPy arrays")
+        return data
+    else:
+        raise TypeError("Unsupported data type")
