@@ -7,7 +7,7 @@ def preprocess(data):
         return data.values
     elif isinstance(data, np.ndarray):
         if np.isnan(data).any():
-            raise ValueError("NaN values are not allowed in NumPy arrays")
+            raise ValueError("NaN values found in data")
         return data
     else:
         raise TypeError("Unsupported data type")
