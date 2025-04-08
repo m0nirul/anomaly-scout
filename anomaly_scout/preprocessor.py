@@ -1,13 +1,9 @@
 import pandas as pd
 import numpy as np
+from typing import Union
 
-def preprocess(data):
+def preprocess_data(data: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
     if isinstance(data, pd.DataFrame):
-        data = data.dropna()  # Drop rows with NaN values
-        return data.values
-    elif isinstance(data, np.ndarray):
-        if np.isnan(data).any():
-            raise ValueError("NaN values found in data")
-        return data
-    else:
-        raise TypeError("Unsupported data type")
+        data = data.values
+    data = np.nan_to_num(data)
+    return data
