@@ -1,22 +1,23 @@
+from .preprocessor import TimeSeriesPreprocessor
 import numpy as np
 from sklearn.ensemble import IsolationForest
 from sklearn.svm import OneClassSVM
 
 class AnomalyDetector:
-    def __init__(self, algorithm='isolation_forest', contamination=0.01):
-        self.algorithm = algorithm
-        if algorithm == 'isolation_forest':
-            self.model = IsolationForest(contamination=contamination)
-        elif algorithm == 'one_class_svm':
-            self.model = OneClassSVM(nu=contamination)
+    def __init__(self, method='isolation_forest', contamination=0.01):
+        self.method = method
+        self.contamination = contamination
+        self.preprocessor = TimeSeriesPreprocessor()
+        self.model = self._get_model()
+
+    def _get_model(self):
+        if self.method == 'isolation_forest':
+            return IsolationForest(contamination=self.contamination)
+        elif self.method == 'one_class_svm':
+            return OneClassSVM(nu=self.contamination)
         else:
-            raise ValueError('Unsupported algorithm')
+            raise ValueError('Invalid method')
 
-    def fit(self, data):
-        if self.algorithm == 'isolation_forest':
-            self.model.fit(data)
-        elif self.algorithm == 'one_class_svm':
-            self.model.fit(data)
-
-    def predict(self, data):
-        return self.model.predict(data)
+    def fit_predict(self, data):
+        data = self.preprocessor.preprocess(data)
+        return self.model.fit_predict(data)
