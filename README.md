@@ -11,34 +11,27 @@ A Python library for detecting anomalies in time series data using machine learn
 pip install anomaly-scout
 ```
 
-## Example Usage
+## Usage
 ```python
-import pandas as pd
 from anomaly_scout import AnomalyDetector
+import pandas as pd
+import numpy as np
 
 # Generate sample data
-data = pd.DataFrame({
-    'timestamp': pd.date_range('2022-01-01', periods=100, freq='min'),
-    'value': np.random.normal(size=100)
-})
+data = pd.DataFrame(np.random.rand(100, 1), columns=['values'])
 
-# Create an AnomalyDetector instance
+# Create an instance of AnomalyDetector
 detector = AnomalyDetector()
 
 # Fit the model and detect anomalies
-anomalies = detector.fit_detect(data)
+anomalies = detector.fit_predict(data)
 
 print(anomalies)
 ```
 
 ## API Documentation
 ### AnomalyDetector
-#### `__init__(self, contamination=0.01, sensitivity=1.0)`
-- Initializes the AnomalyDetector instance.
-- `contamination`: The proportion of outliers in the data.
-- `sensitivity`: The sensitivity of the anomaly detection.
-
-#### `fit_detect(self, data)`
-- Fits the model to the data and detects anomalies.
-- `data`: The input data.
-- Returns: A boolean array indicating whether each data point is an anomaly.
+- `__init__(self, method='isolation_forest', sensitivity=0.1)`: Initializes the AnomalyDetector instance.
+- `fit(self, data)`: Fits the model to the given data.
+- `predict(self, data)`: Predicts anomalies in the given data.
+- `fit_predict(self, data)`: Fits the model and predicts anomalies in the given data.
